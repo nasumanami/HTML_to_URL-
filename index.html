@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI ツール比較：Claude / ChatGPT / Gemini</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-light: #EEEDFE;
+    --purple-mid:   #534AB7;
+    --purple-dark:  #3C3489;
+    --teal-light:   #E1F5EE;
+    --teal-mid:     #0F6E56;
+    --teal-dark:    #085041;
+    --blue-light:   #E6F1FB;
+    --blue-mid:     #185FA5;
+    --blue-dark:    #0C447C;
+    --gray-bg:      #F7F6F3;
+    --gray-border:  #E5E3DC;
+    --text-primary: #1A1916;
+    --text-secondary: #6B6860;
+    --text-muted:   #9E9C95;
+    --white:        #FFFFFF;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--gray-bg);
+    color: var(--text-primary);
+    line-height: 1.7;
+    padding: 2.5rem 1.5rem;
+    font-size: 14px;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ヘッダー */
+  .page-header {
+    margin-bottom: 2.5rem;
+    border-bottom: 1.5px solid var(--gray-border);
+    padding-bottom: 1.5rem;
+  }
+  .page-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .page-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+  .page-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* カードグリッド */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .card.claude::before  { background: var(--purple-mid); }
+  .card.chatgpt::before { background: var(--teal-mid); }
+  .card.gemini::before  { background: var(--blue-mid); }
+
+  .card-logo {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+  .claude  .card-logo { background: var(--purple-light); color: var(--purple-mid); }
+  .chatgpt .card-logo { background: var(--teal-light);   color: var(--teal-mid); }
+  .gemini  .card-logo { background: var(--blue-light);   color: var(--blue-mid); }
+
+  .card-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: var(--text-primary);
+  }
+  .card-maker {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 14px;
+  }
+
+  .card-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 12px 0 5px;
+  }
+  .card-body-text {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .claude  .tag { background: var(--purple-light); color: var(--purple-dark); }
+  .chatgpt .tag { background: var(--teal-light);   color: var(--teal-dark); }
+  .gemini  .tag { background: var(--blue-light);   color: var(--blue-dark); }
+
+  /* 比較テーブル */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .table-wrap {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--gray-bg);
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 12px;
+    text-align: left;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--gray-border);
+  }
+  thead th:not(:first-child) {
+    text-align: center;
+  }
+  thead th.claude-h  { color: var(--purple-mid); }
+  thead th.chatgpt-h { color: var(--teal-mid); }
+  thead th.gemini-h  { color: var(--blue-mid); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--gray-border);
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFAF8; }
+
+  td {
+    padding: 10px 14px;
+    vertical-align: middle;
+    color: var(--text-primary);
+  }
+  td:not(:first-child) { text-align: center; }
+
+  .row-label {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+  .cell-val {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .dot-good    { color: #0F6E56; font-size: 16px; }
+  .dot-partial { color: #BA7517; font-size: 16px; }
+
+  /* 使い分け */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .guide-card {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .guide-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .guide-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+  }
+  .guide-body {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .guide-tool {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 8px;
+  }
+  .guide-tool.purple { background: var(--purple-light); color: var(--purple-dark); }
+  .guide-tool.teal   { background: var(--teal-light);   color: var(--teal-dark); }
+  .guide-tool.blue   { background: var(--blue-light);   color: var(--blue-dark); }
+
+  /* Claudeの強み */
+  .strengths-wrap {
+    background: var(--purple-light);
+    border: 1px solid #CECBF6;
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+  }
+  .strengths-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .strengths-badge {
+    background: var(--purple-mid);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .strengths-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--purple-dark);
+  }
+  .strengths-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .strength-item {
+    background: var(--white);
+    border: 1px solid #CECBF6;
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .strength-icon {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .strength-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--purple-dark);
+    margin-bottom: 5px;
+  }
+  .strength-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Claude専用プロダクト */
+  .products-wrap { margin-bottom: 2rem; }
+  .product-card {
+    background: var(--white);
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .product-card:last-child { margin-bottom: 0; }
+  .product-icon-wrap {
+    width: 42px; height: 42px;
+    background: var(--purple-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .product-top {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 4px; flex-wrap: wrap;
+  }
+  .product-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .product-status {
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    font-family: 'DM Mono', monospace;
+  }
+  .status-ga   { background: #EAF3DE; color: #3B6D11; }
+  .status-beta { background: #FAEEDA; color: #854F0B; }
+  .product-desc {
+    font-size: 12.5px; color: var(--text-secondary);
+    line-height: 1.65; margin-bottom: 6px;
+  }
+  .product-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .product-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--purple-light); color: var(--purple-dark); font-weight: 500;
+  }
+  .product-examples {
+    margin-top: 10px;
+    border-top: 1px solid var(--gray-border);
+    padding-top: 10px;
+  }
+  .product-examples-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .example-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .example-list li {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+  .example-list li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--purple-mid);
+    font-weight: 700;
+  }
+
+  .footer-note {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--gray-border);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ヘッダー -->
+  <div class="page-header">
+    <p class="page-eyebrow">社内AI活用ガイド</p>
+    <h1 class="page-title">AI ツール比較：Claude / ChatGPT / Gemini</h1>
+    <p class="page-desc">各ツールの特徴・得意領域・向いている業務をまとめています。用途に応じて使い分けることで業務効率が向上します。</p>
+  </div>
+
+  <!-- カード -->
+  <p class="section-label">各ツールの概要</p>
+  <div class="cards">
+
+    <div class="card claude">
+      <div class="card-logo">Cl</div>
+      <div class="card-name">Claude</div>
+      <div class="card-maker">by Anthropic</div>
+      <div class="card-section-label">得意なこと</div>
+      <p class="card-body-text">長文の読解・要約・文書作成。複雑な指示への正確な対応と論理的思考。安全性と誠実さを重視した設計。</p>
+      <div class="card-section-label">強み</div>
+      <p class="card-body-text">大量の文書（最大200K tokens）を一度に処理できる。回答の正確さと一貫性が高い。</p>
+      <div class="card-section-label">向いている業務</div>
+      <div class="tags">
+        <span class="tag">契約書レビュー</span>
+        <span class="tag">レポート作成</span>
+        <span class="tag">議事録要約</span>
+        <span class="tag">メール文案</span>
+        <span class="tag">社内規程の確認</span>
+      </div>
+    </div>
+
+    <div class="card chatgpt">
+      <div class="card-logo">Ch</div>
+      <div class="card-name">ChatGPT</div>
+      <div class="card-maker">by OpenAI</div>
+      <div class="card-section-label">得意なこと</div>
+      <p class="card-body-text">汎用的な対話・コード生成・プラグイン連携。幅広いタスクへの柔軟な対応。</p>
+      <div class="card-section-label">強み</div>
+      <p class="card-body-text">最も知名度が高く事例・情報が豊富。GPT-4oでは画像・音声入力にも対応。外部ツール連携が充実。</p>
+      <div class="card-section-label">向いている業務</div>
+      <div class="tags">
+        <span class="tag">コード生成</span>
+        <span class="tag">アイデア出し</span>
+        <span class="tag">翻訳</span>
+        <span class="tag">FAQ作成</span>
+        <span class="tag">データ分析補助</span>
+      </div>
+    </div>
+
+    <div class="card gemini">
+      <div class="card-logo">Gm</div>
+      <div class="card-name">Gemini</div>
+      <div class="card-maker">by Google</div>
+      <div class="card-section-label">得意なこと</div>
+      <p class="card-body-text">Google サービスとの連携・リアルタイム情報の取得・マルチモーダル処理。</p>
+      <div class="card-section-label">強み</div>
+      <p class="card-body-text">Gmail・Docs・Driveと統合可能。最新情報へのアクセスが強み。コンテキスト長は最大200万tokens。</p>
+      <div class="card-section-label">向いている業務</div>
+      <div class="tags">
+        <span class="tag">市場調査</span>
+        <span class="tag">Gmailの下書き</span>
+        <span class="tag">スライド作成</span>
+        <span class="tag">情報収集</span>
+        <span class="tag">Docs編集</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 比較テーブル -->
+  <p class="section-label" style="margin-top: 2rem;">機能比較</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">機能</th>
+          <th class="claude-h">Claude</th>
+          <th class="chatgpt-h">ChatGPT</th>
+          <th class="gemini-h">Gemini</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="row-label">長文処理</span></td>
+          <td><span class="cell-val">最大 200K tokens</span></td>
+          <td><span class="cell-val">最大 128K tokens</span></td>
+          <td><span class="cell-val">最大 2M tokens</span></td>
+        </tr>
+        <tr>
+          <td><span class="row-label">最新情報の取得</span></td>
+          <td><span class="cell-val"><span class="dot-partial">△</span> 検索ON時</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> Web検索</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> リアルタイム</span></td>
+        </tr>
+        <tr>
+          <td><span class="row-label">画像・音声入力</span></td>
+          <td><span class="cell-val"><span class="dot-partial">○</span> 画像のみ</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> 画像・音声</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> 画像・音声</span></td>
+        </tr>
+        <tr>
+          <td><span class="row-label">外部サービス連携</span></td>
+          <td><span class="cell-val"><span class="dot-partial">○</span> API連携</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> プラグイン多数</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> Google全製品</span></td>
+        </tr>
+        <tr>
+          <td><span class="row-label">コード生成</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> 高品質</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> 豊富な実績</span></td>
+          <td><span class="cell-val"><span class="dot-partial">○</span> 対応</span></td>
+        </tr>
+        <tr>
+          <td><span class="row-label">安全性・誠実さ</span></td>
+          <td><span class="cell-val"><span class="dot-good">◎</span> 非常に高い</span></td>
+          <td><span class="cell-val"><span class="dot-good">○</span> 高い</span></td>
+          <td><span class="cell-val"><span class="dot-good">○</span> 高い</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 使い分けガイド -->
+  <p class="section-label" style="margin-top: 2rem;">業務別 使い分けガイド</p>
+  <div class="guide-grid">
+    <div class="guide-card">
+      <div class="guide-icon">📄</div>
+      <div class="guide-title">文書作成・要約・レビュー</div>
+      <p class="guide-body">契約書・レポート・議事録など、長文の読解や要約、正確な文章作成が必要な業務に最適。</p>
+      <span class="guide-tool purple">→ Claude</span>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">💻</div>
+      <div class="guide-title">プログラミング・技術タスク</div>
+      <p class="guide-body">コード生成・デバッグ・技術的な質問への回答。事例や情報が豊富で安定している。</p>
+      <span class="guide-tool teal">→ ChatGPT</span>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">🔍</div>
+      <div class="guide-title">市場調査・最新情報収集</div>
+      <p class="guide-body">競合調査・ニュース収集・トレンド把握など、リアルタイムの情報が必要な業務に適している。</p>
+      <span class="guide-tool blue">→ Gemini</span>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">✉️</div>
+      <div class="guide-title">メール・Docs・スライド作成</div>
+      <p class="guide-body">Gmail・Google Docs・スライドと直接連携できるため、Google Workspaceを使う業務に最適。</p>
+      <span class="guide-tool blue">→ Gemini</span>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">💡</div>
+      <div class="guide-title">アイデア出し・ブレスト</div>
+      <p class="guide-body">新企画の発想・コピー案の作成・多角的なアイデア展開。汎用性の高いChatGPTが扱いやすい。</p>
+      <span class="guide-tool teal">→ ChatGPT</span>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">🏢</div>
+      <div class="guide-title">社内規程・ポリシー確認</div>
+      <p class="guide-body">大量の社内文書を読み込ませ、Q&A形式で活用。正確で誠実な回答が求められる用途に。</p>
+      <span class="guide-tool purple">→ Claude</span>
+    </div>
+  </div>
+
+  <!-- Claudeの強み -->
+  <p class="section-label" style="margin-top: 2rem;">Claudeにしかできないこと</p>
+  <div class="strengths-wrap">
+    <div class="strengths-header">
+      <span class="strengths-badge">Claude 独自の強み</span>
+      <span class="strengths-title">他のAIと差別化される特徴</span>
+    </div>
+    <div class="strengths-grid">
+      <div class="strength-item">
+        <div class="strength-icon">🎯</div>
+        <div class="strength-name">指示への忠実な追従</div>
+        <p class="strength-desc">複雑・多段階の指示でも抜け漏れなく正確に従う。「〇〇の条件で、△△の形式で、□□を踏まえて書いて」といった細かい要件に強い。</p>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">🛡️</div>
+        <div class="strength-name">誠実な回答・ハルシネーションの少なさ</div>
+        <p class="strength-desc">わからないことは「わからない」と答える設計。事実を自信満々に捏造することが他のAIより少なく、業務利用での信頼性が高い。</p>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">📚</div>
+        <div class="strength-name">大量文書の一括処理</div>
+        <p class="strength-desc">最大20万字規模の文書を一度に読み込める。複数の社内資料・契約書・レポートをまとめて渡してクロス分析・要約が可能。</p>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">✍️</div>
+        <div class="strength-name">日本語の文章品質</div>
+        <p class="strength-desc">自然で読みやすい日本語文章の生成が得意。報告書・提案書・社外メールなど、そのまま使えるクオリティの文章を出力しやすい。</p>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">🤝</div>
+        <div class="strength-name">安全性・倫理設計の透明性</div>
+        <p class="strength-desc">Anthropicが「AIの安全性」を最優先に開発。企業利用において情報漏洩リスクへの配慮や、不適切な出力を防ぐ設計が特に強固。</p>
+      </div>
+      <div class="strength-item">
+        <div class="strength-icon">🔄</div>
+        <div class="strength-name">長い会話の文脈維持</div>
+        <p class="strength-desc">1つの会話の中で前の内容を正確に参照し続ける能力が高い。長期にわたる文書レビューや複数ラウンドの修正依頼でも文脈がブレにくい。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claude専用プロダクト一覧 -->
+  <p class="section-label" style="margin-top: 2rem;">Claude 専用プロダクト一覧</p>
+  <div class="products-wrap">
+
+    <div class="product-card">
+      <div class="product-icon-wrap">💬</div>
+      <div class="product-content">
+        <div class="product-top">
+          <span class="product-name">Claude.ai</span>
+          <span class="product-status status-ga">一般提供</span>
+        </div>
+        <p class="product-desc">Anthropic が提供するメインのチャットインターフェース。ブラウザやアプリからすぐに使える。プロジェクト機能・メモリ機能・ファイルアップロードに対応。</p>
+        <div class="product-tags">
+          <span class="product-tag">Web / iOS / Android</span>
+          <span class="product-tag">ファイル読み込み</span>
+          <span class="product-tag">プロジェクト管理</span>
+        </div>
+        <div class="product-examples">
+          <p class="product-examples-label">使用例</p>
+          <ul class="example-list">
+            <li>「この契約書のリスク箇所を洗い出して」とPDFをアップロードして一括レビュー</li>
+            <li>プロジェクト機能で「採用広報」フォルダを作り、過去のやり取りを蓄積して継続活用</li>
+            <li>議事録テキストを貼り付けて「決定事項・TODO・懸案事項に整理して」と依頼</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-icon-wrap">💻</div>
+      <div class="product-content">
+        <div class="product-top">
+          <span class="product-name">Claude Code</span>
+          <span class="product-status status-ga">一般提供</span>
+        </div>
+        <p class="product-desc">エンジニア向けのコーディング特化CLIおよびデスクトップツール。ターミナルやエディタから直接 Claude を呼び出し、コードの生成・レビュー・リファクタリングを自動化できる。</p>
+        <div class="product-tags">
+          <span class="product-tag">CLI / デスクトップ</span>
+          <span class="product-tag">コード自動生成</span>
+          <span class="product-tag">MCP連携</span>
+          <span class="product-tag">エンジニア向け</span>
+        </div>
+        <div class="product-examples">
+          <p class="product-examples-label">使用例</p>
+          <ul class="example-list">
+            <li>「このリポジトリのバグを見つけて修正して」とコードベース全体を渡して自動デバッグ</li>
+            <li>「テストコードを書いて」と指示するだけで、既存コードに合わせたユニットテストを自動生成</li>
+            <li>レガシーコードを「読みやすくリファクタリングして、コメントも追加して」と一括整理</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-icon-wrap">🗂️</div>
+      <div class="product-content">
+        <div class="product-top">
+          <span class="product-name">Claude Cowork</span>
+          <span class="product-status status-ga">一般提供</span>
+        </div>
+        <p class="product-desc">非エンジニア向けのデスクトップツール。ファイル管理・タスク自動化・ドキュメント処理をノーコードで実行できる。Claude in Excel / PowerPoint などの連携ツールも内包。</p>
+        <div class="product-tags">
+          <span class="product-tag">デスクトップ</span>
+          <span class="product-tag">ノーコード自動化</span>
+          <span class="product-tag">ファイル操作</span>
+          <span class="product-tag">非エンジニア向け</span>
+        </div>
+        <div class="product-examples">
+          <p class="product-examples-label">使用例</p>
+          <ul class="example-list">
+            <li>フォルダ内の複数Wordファイルを一括で読み込み「全ファイルの要点をまとめて」と依頼</li>
+            <li>毎週のレポート作成を自動化し、指定フォルダに保存するワークフローをノーコードで構築</li>
+            <li>大量の申請書PDFから必要項目を抽出してExcelに自動転記</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="footer-note">最終更新：2025年5月 ／ 各ツールの仕様は随時更新されます。最新情報は各社公式サイトをご確認ください。</p>
+
+</div>
+</body>
+</html>
